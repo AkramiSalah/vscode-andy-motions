@@ -98,19 +98,21 @@ $*Space Up:: {
     UpdateGUI()
 }
 
+; ---------------------------------------------------------
+; 4. THE HANDSHAKE (R-Shift -> L-Shift to Lock NavMode)
+; ---------------------------------------------------------
+~RShift Up:: {
     global r_shift_tapped := true
-    ; You have 500ms to hit L-Shift after releasing R-Shift
-    SetTimer(ResetHandshake, -500) 
+    SetTimer(() => (r_shift_tapped := false), -500) ; 500ms window to tap L-Shift
 }
 
-~LShift Up::
-{
-    global r_shift_tapped, NavMode
+~LShift Up:: {
+    global r_shift_tapped, PersistentNav, NavMode
     if (r_shift_tapped) {
-        NavMode := !NavMode
-        ToolTip("TOGGLE: " (NavMode ? "NAV" : "INSERT"), 500, 500, 1)
-        SetTimer(() => ToolTip(,,,1), -1000)
-        r_shift_tapped := false ; Reset immediately
+        PersistentNav := !PersistentNav
+        NavMode := PersistentNav
+        UpdateGUI()
+        r_shift_tapped := false
     }
 }
 
