@@ -60,6 +60,21 @@ UpdateGUI() {
 
 UpdateGUI()
 
+; ---------------------------------------------------------
+; 2. MASTER EXEMPTIONS (Global overrides)
+; ---------------------------------------------------------
+#SuspendExempt
+Pause:: {
+    Suspend(-1) ; Master Kill-Switch
+    global ScriptPaused := !ScriptPaused
+    if (ScriptPaused) {
+        MyGui.Hide()
+    } else {
+        Reload()
+    }
+}
+CapsLock::Backspace ; Remap CapsLock to a reachable Backspace
+#SuspendExempt False
 
 ; ---------------------------------------------------------
 ; 2. THE SEQUENTIAL TOGGLE (R-Shift -> L-Shift)
