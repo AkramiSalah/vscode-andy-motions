@@ -77,11 +77,27 @@ CapsLock::Backspace ; Remap CapsLock to a reachable Backspace
 #SuspendExempt False
 
 ; ---------------------------------------------------------
-; 2. THE SEQUENTIAL TOGGLE (R-Shift -> L-Shift)
+; 3. THE MODAL TRIGGER (Spacebar Logic)
 ; ---------------------------------------------------------
+$*Space:: {
+    global PersistentNav, NavMode
+    if(!NavMode)
+        Send("{Blind}{Space}") ; Type space normally if not in NavMode
+    
+    ; Hold Space for 150ms to enter Temporary NavMode
+    if !KeyWait("Space", "T0.15") {
+        NavMode := !PersistentNav 
+        UpdateGUI()
+        KeyWait("Space")
+    }
+}
 
-~RShift Up::
-{
+$*Space Up:: {
+    global NavMode, PersistentNav
+    NavMode := PersistentNav ; Revert to persistent state on release
+    UpdateGUI()
+}
+
     global r_shift_tapped := true
     ; You have 500ms to hit L-Shift after releasing R-Shift
     SetTimer(ResetHandshake, -500) 
