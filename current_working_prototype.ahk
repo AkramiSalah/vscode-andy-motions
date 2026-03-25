@@ -65,7 +65,7 @@ SC027::End   ; ';' key
 
 ; --- LEFT HAND: SURGICAL EDITOR ---
 d::^d        ; Select Multi-Cursor
-s::^k        ; Start Chord 
+s::Send "^k"        ; Start Chord 
 a::^a        ; Select All
 f::^f        ; Find/Search
 
