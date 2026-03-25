@@ -116,58 +116,64 @@ $*Space Up:: {
     }
 }
 
-ResetHandshake() {
-    global r_shift_tapped := false
-}
-
-
+; ---------------------------------------------------------
+; 5. NAVIGATION MAPPINGS (Active ONLY in NavMode)
+; ---------------------------------------------------------
 #HotIf NavMode
+    ; --- BROWSER / IDE TABS ---
+    1::!1 ; Switch to Tab 1
+    2::!2 ; Switch to Tab 2
+    3::!3 ; ...
+    4::!4
+    5::!5
+    6::!6
+    7::!7
+    8::!8
+    9::!9
+    0::!0
 
-; --- TAB TELEPORTATION (1-9 -> Alt+1-9) ---
-1::!1
-2::!2
-3::!3
-4::!4
-5::!5
-6::!6
-7::!7
-8::!8
-9::!9
-0::!0
+    ; ---MOVING---
+    i::Up
+    j::Left
+    l::Right
+    ,::Down
+    y::PgUp ; Jump half-page up
+    n::PgDn ; Jump half-page down
+    h::Home ; Jump to start of line
+    SC027::End ; Jump to end of line (Semicolon key)
 
-; --- RIGHT HAND: MOVEMENT ---
-i::Up
-j::Left
-l::Right
-,::Down      
+    ; --- CHORDS & TOOLS ---
+    k::^+p ; VS Code Command Palette
+    u::^z  ; Undo
+    r::^y  ; Redo
+    g::^g  ; Go to line
+    s::^k           ; IDE Chord trigger (usually Ctrl+K)
 
-k::Enter     ; The 'Return' key
-u::^z        ; Undo
-r::^y        ; Redo
-h::Home
-SC027::End   ; ';' key
-
-; --- LEFT HAND: SURGICAL EDITOR ---
-d::^d        ; Select Multi-Cursor
-s::Send "^k"        ; Start Chord 
-a::^a        ; Select All
-f::^f        ; Find/Search
-
-x::^x        ; Cut
-c::^c        ; Copy
-v::^v        ; Paste
-
-q::^/        ; Comment Toggle
-o::Delete    ; Forward delete
-e::Backspace ; Extra Left-Hand Backspace in NavMode
-
-; --- QUICK EXIT ---
-w::
-Esc::
-{
-    global NavMode := false
-    ToolTip("INSERT MODE")
-    SetTimer(() => ToolTip(), -1000)
-}
-
+    ; --- EDITING ---
+    ^s::Send "^s"   ; Allow saving while in NavMode
+    f::^f           ; Find
+    x::^x           ; Cut
+    c::^c           ; Copy
+    v::^v           ; Paste
+    o::^Delete      ; Delete word FORWARD
+    e::^Backspace   ; Delete word BACKWARD
+	
+	; --- SELECTNG ---
+    d::^d           ; Select next occurrence
+    a::^a           ; Select All
+	
+	;---STYLING--- 
+    [::^[           ; Outdent (Shift block left)
+    ]::^]           ; Indent (Shift block right)
+    /::^/           ; Toggle Comment
+	
+	
+    ; --- ESCAPE & EXIT ---
+    q::Esc          ; Easy reach Escape
+    w::             ; Emergency Exit NavMode
+    Esc:: {
+        global NavMode := false
+        global PersistentNav := false
+        UpdateGUI()
+    }
 #HotIf
