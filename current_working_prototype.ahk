@@ -2,13 +2,64 @@
 #SingleInstance Force
 
 ; ---------------------------------------------------------
-; 1. INITIALIZE
+; 1. INITIALIZE STATES & UI 
 ; ---------------------------------------------------------
-global NavMode := false
-global r_shift_tapped := false
+global PersistentNav := false   ; Toggle for permanent NavMode
+global NavMode := false         ; Current state (Active/Inactive)
+global r_shift_tapped := false  ; Handshake tracker
+global ScriptPaused := false    ; Master pause tracker
+global CurrentFocus := "STARTUP"
 
-CapsLock::Backspace
-Pause::Reload() ; Emergency reset
+; Tether the GUI to the Taskbar (prevents taskbar button and stays in Z-order)
+global Tray := WinExist("ahk_class Shell_TrayWnd")
+MyGui := Gui("-Caption +ToolWindow +AlwaysOnTop -SysMenu +Owner" Tray)
+MyGui.BackColor := "0F0F0F" 
+MyGui.SetFont("s9 cWhite w600", "Segoe UI")
+StatusText := MyGui.Add("Text", "Center w180", "INSERT")
+WinSetTransparent(210, MyGui)
+
+; --- THE FOCUS HOOK ---
+; This updates the GUI label whenever you click a new window
+hHook := DllCall("SetWinEventHook"
+    , "UInt", 0x0003, "UInt", 0x0003
+    , "Ptr", 0, "Ptr", CallbackCreate(OnWindowChange)
+    , "UInt", 0, "UInt", 0, "UInt", 0)
+
+OnWindowChange(*) {
+    global CurrentFocus
+    try {
+        processName := WinGetProcessName("A")
+        CurrentFocus := StrUpper(StrReplace(processName, ".exe", ""))
+        UpdateGUI()
+    }
+}
+
+UpdateGUI() {
+    global NavMode, PersistentNav, MyGui, StatusText, ScriptPaused, CurrentFocus
+    if (ScriptPaused) {
+        MyGui.Hide()
+        return
+    }
+
+    ; POSITIONING: Center vertically on the taskbar, 4/5ths across the screen
+    MonitorGet(0, &ML, &MT, &MR, &MB)
+    MonitorGetWorkArea(0, &WL, &WT, &WR, &WB)
+    TaskbarCenterY := WB + ((MB - WB) / 2)
+    posX := (3 / 4) * MR 
+    posY := TaskbarCenterY - 15 
+    
+    MyGui.Show("x" . posX . " y" . posY . " NoActivate")
+    
+    ; Logic for the GUI Label text
+    modeStr := NavMode ? (PersistentNav ? "NAV LOCK" : "NAV TEMP") : (PersistentNav ? "INS TEMP" : "INSERT")
+    StatusText.Value := modeStr . " | " . CurrentFocus
+
+    ; COLOR THEMES: Midnight Blue for Nav, Obsidian for Insert
+    MyGui.BackColor := NavMode ? "21252B" : "0F0F0F" 
+}
+
+UpdateGUI()
+
 
 ; ---------------------------------------------------------
 ; 2. THE SEQUENTIAL TOGGLE (R-Shift -> L-Shift)
